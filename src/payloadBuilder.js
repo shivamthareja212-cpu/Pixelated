@@ -57,7 +57,7 @@
       }
 
       const normalized = phone.replace(/\s+/g, '');
-      return { ok: true, payload: `tel:${normalized}` };
+      return { ok: true, payload: normalized };
     }
 
     if (mode === 'wifi') {
