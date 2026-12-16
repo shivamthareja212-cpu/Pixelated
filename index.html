@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="container">
+      <header class="app-header">
+        <h1>QR Code Generator</h1>
+        <p class="subtitle">
+          Enter a URL, text, email, phone number, or Wi-Fi details to generate a QR code locally in your browser.
+        </p>
+      </header>
+
+      <div class="workspace">
+        <!-- Left column: Input & Customization -->
+        <section class="panel input-panel" aria-label="QR code content and settings">
+          <div class="field-group">
+            <div class="label-row">
+              <label class="field-label" for="qr-text-input">Content</label>
+              <div class="mode-tabs" role="tablist" aria-label="Content type">
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="text">Text / URL</button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="email">Email</button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="phone">Phone</button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="wifi">Wi-Fi</button>
+              </div>
+            </div>
+
+            <!-- Mode: Text / URL -->
+            <div id="mode-panel-text" class="mode-panel">
+              <textarea
+                id="qr-text-input"
+                class="text-input"
+                rows="5"
+                placeholder="https://example.com or any plain text, email, phone number, or Wi-Fi string..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <!-- Mode: Email -->
+            <div id="mode-panel-email" class="mode-panel" hidden>
+              <div class="stack-fields">
+                <div>
+                  <label class="sub-label" for="email-address">Email address</label>
+                  <input id="email-address" type="email" class="field-input" placeholder="name@example.com">
+                </div>
+                <div>
+                  <label class="sub-label" for="email-subject">Subject (optional)</label>
+                  <input id="email-subject" type="text" class="field-input" placeholder="Hello">
+                </div>
+                <div>
+                  <label class="sub-label" for="email-body">Message (optional)</label>
+                  <textarea id="email-body" class="text-input compact" rows="2" placeholder="Write a short message..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode: Phone -->
+            <div id="mode-panel-phone" class="mode-panel" hidden>
+              <div class="stack-fields">
+                <div>
+                  <label class="sub-label" for="phone-number">Phone number</label>
+                  <input id="phone-number" type="tel" class="field-input" placeholder="+1 555 012 3456">
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode: Wi-Fi -->
+            <div id="mode-panel-wifi" class="mode-panel" hidden>
+              <div class="stack-fields">
+                <div class="two-col">
+                  <div>
+                    <label class="sub-label" for="wifi-ssid">Network name (SSID)</label>
+                    <input id="wifi-ssid" type="text" class="field-input" placeholder="MyNetwork">
+                  </div>
+                  <div>
+                    <label class="sub-label" for="wifi-encryption">Security</label>
+                    <select id="wifi-encryption" class="field-input">
+                      <option value="WPA" selected>WPA / WPA2</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">None (Open)</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="wifi-password-row">
+                  <label class="sub-label" for="wifi-password">Password</label>
+                  <input id="wifi-password" type="text" class="field-input" placeholder="Network password" autocomplete="off">
+                </div>
+                <label class="checkbox-row">
+                  <input id="wifi-hidden" type="checkbox">
+                  <span>Hidden network</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Validation / Status Message -->
+          <div id="form-message" class="message-banner" role="alert" hidden></div>
+
+          <!-- Primary Actions -->
+          <div class="primary-actions">
+            <button type="button" id="generate-btn" class="btn btn-primary">Generate QR Code</button>
+            <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Customization Section -->
+          <section class="customization" aria-label="QR code customization">
+            <h2 class="section-title">Customization</h2>
+
+            <div class="custom-grid">
+              <div class="custom-field">
+                <label class="sub-label" for="qr-size">Size</label>
+                <select id="qr-size" class="field-input">
+                  <option value="200">200 × 200 px</option>
+                  <option value="280" selected>280 × 280 px</option>
+                  <option value="360">360 × 360 px</option>
+                  <option value="480">480 × 480 px</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label class="sub-label" for="qr-ecc">Error correction</label>
+                <select id="qr-ecc" class="field-input">
+                  <option value="L">Low (7%)</option>
+                  <option value="M" selected>Medium (15%)</option>
+                  <option value="Q">Quartile (25%)</option>
+                  <option value="H">High (30%)</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label class="sub-label" for="qr-margin">Margin</label>
+                <select id="qr-margin" class="field-input">
+                  <option value="0">None (0)</option>
+                  <option value="2">Compact (2)</option>
+                  <option value="4" selected>Standard (4)</option>
+                  <option value="6">Wide (6)</option>
+                </select>
+              </div>
+
+              <div class="custom-field color-pair">
+                <div>
+                  <label class="sub-label" for="qr-fg">Foreground</label>
+                  <div class="color-control">
+                    <input id="qr-fg" type="color" value="#1F1D1A" aria-label="Foreground color">
+                    <span id="qr-fg-hex" class="hex-label">#1F1D1A</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="sub-label" for="qr-bg">Background</label>
+                  <div class="color-control">
+                    <input id="qr-bg" type="color" value="#FFFFFF" aria-label="Background color">
+                    <span id="qr-bg-hex" class="hex-label">#FFFFFF</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="contrast-warning" class="contrast-note" hidden>
+              Low contrast between foreground and background may make the QR code hard to scan.
+            </div>
+          </section>
+        </section>
+
+        <!-- Right column: Preview & Export -->
+        <section class="panel preview-panel" aria-label="QR code preview">
+          <div class="preview-header">
+            <h2 class="section-title">Preview</h2>
+            <span id="qr-meta" class="meta-badge" hidden></span>
+          </div>
+
+          <div class="preview-stage" id="preview-stage">
+            <div id="preview-empty" class="preview-empty">
+              <div class="empty-frame" aria-hidden="true">
+                <span class="empty-square"></span>
+              </div>
+              <p>Your QR code will appear here</p>
+            </div>
+            <canvas id="qr-canvas" class="qr-canvas" hidden></canvas>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="download-btn" class="btn btn-accent" disabled>Download QR Code</button>
+            <button type="button" id="copy-btn" class="btn btn-secondary" disabled>Copy QR Code</button>
+          </div>
+
+          <div id="export-feedback" class="export-feedback" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="lib/qrcode.min.js"></script>
+  <script src="src/payloadBuilder.js"></script>
+  <script src="src/qrRenderer.js"></script>
+  <script src="src/components.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
+
